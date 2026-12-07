@@ -1,0 +1,21 @@
+dependency:
+  name: galaxy
+  options:
+    requirements-file: requirements.yml
+driver:
+  name: docker
+platforms:
+  - name: rocky8
+    image: geerlingguy/docker-rockylinux8-ansible:latest
+    command: ""
+    pre_build_image: true
+    privileged: true
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    groups:
+      - rhel8
+provisioner:
+  name: ansible
+verifier:
+  name: ansible

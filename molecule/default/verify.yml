@@ -1,0 +1,33 @@
+- name: Verify hardening
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Check the effective sshd configuration
+      ansible.builtin.command: sshd -T
+      register: sshd_effective
+      changed_when: false
+
+    - name: Root login and password auth are disabled
+      ansible.builtin.assert:
+        that:
+          - "'permitrootlogin no' in sshd_effective.stdout"
+          - "'passwordauthentication no' in sshd_effective.stdout"
+          - "'x11forwarding no' in sshd_effective.stdout"
+
+    - name: Read sysctl drop-in
+      ansible.builtin.slurp:
+        src: /etc/sysctl.d/60-cis.conf
+      register: sysctl_file
+
+    - name: IP forwarding disabled and SYN cookies on
+      ansible.builtin.assert:
+        that:
+          - "'net.ipv4.ip_forward=0' in (sysctl_file.content | b64decode)"
+          - "'net.ipv4.tcp_syncookies=1' in (sysctl_file.content | b64decode)"
+
+    - name: Legacy packages absent
+      ansible.builtin.command: rpm -q telnet-server
+      register: telnet
+      changed_when: false
+      failed_when: telnet.rc == 0

@@ -1,0 +1,25 @@
+- name: Remove insecure legacy packages
+  ansible.builtin.dnf:
+    name: "{{ hardening_removed_packages }}"
+    state: absent
+
+- name: Gather service facts
+  ansible.builtin.service_facts:
+
+- name: Disable services that are not needed
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop: "{{ hardening_disabled_services }}"
+  when: (item + '.service') in ansible_facts.services
+
+- name: Ensure time synchronisation (chrony)
+  ansible.builtin.dnf:
+    name: chrony
+    state: present
+
+- name: Enable chronyd
+  ansible.builtin.systemd_service:
+    name: chronyd
+    enabled: true

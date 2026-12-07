@@ -1,0 +1,31 @@
+- name: Install audit
+  ansible.builtin.dnf:
+    name: audit
+    state: present
+
+- name: Deploy CIS audit rules
+  ansible.builtin.template:
+    src: cis.rules.j2
+    dest: /etc/audit/rules.d/50-cis.rules
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Load audit rules
+
+- name: Keep audit logs instead of rotating them away
+  ansible.builtin.lineinfile:
+    path: /etc/audit/auditd.conf
+    regexp: "^{{ item.key }}\\s*="
+    line: "{{ item.key }} = {{ item.value }}"
+  loop:
+    - { key: max_log_file, value: "32" }
+    - { key: max_log_file_action, value: keep_logs }
+    - { key: space_left_action, value: email }
+    - { key: admin_space_left_action, value: single }
+  notify: Load audit rules
+
+- name: Enable auditd
+  ansible.builtin.systemd_service:
+    name: auditd
+    enabled: true
+  when: not hardening_in_container | bool

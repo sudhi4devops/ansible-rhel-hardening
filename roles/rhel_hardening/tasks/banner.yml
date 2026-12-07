@@ -1,0 +1,8 @@
+- name: Set login banners
+  ansible.builtin.copy:
+    dest: "{{ item }}"
+    content: "{{ hardening_banner_text }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: [/etc/issue, /etc/issue.net, /etc/motd]

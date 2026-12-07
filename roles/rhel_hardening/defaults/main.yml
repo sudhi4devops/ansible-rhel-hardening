@@ -1,0 +1,67 @@
+# Toggle whole sections
+hardening_ssh: true
+hardening_firewall: true
+hardening_auditd: true
+hardening_selinux: true
+hardening_kernel: true
+hardening_accounts: true
+hardening_services: true
+hardening_banner: true
+
+# Kernel/SELinux/modules cannot be changed inside containers (Molecule); detected automatically
+hardening_in_container: "{{ ansible_virtualization_type in ['docker', 'podman', 'container'] }}"
+
+# --- SSH (CIS 5.2.x)
+hardening_ssh_port: 22
+hardening_ssh_allow_groups: [wheel, sshusers]
+hardening_ssh_max_auth_tries: 4
+hardening_ssh_client_alive_interval: 300
+hardening_ssh_client_alive_count_max: 0
+hardening_ssh_login_grace_time: 60
+hardening_ssh_ciphers: "aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr"
+hardening_ssh_macs: "hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256"
+hardening_ssh_kex: "curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512"
+
+# --- Firewall (CIS 3.4.x)
+hardening_firewalld_zone: public
+hardening_firewalld_services: [ssh]
+hardening_firewalld_ports: []
+
+# --- Accounts (CIS 5.4 / 5.5)
+hardening_pass_max_days: 90
+hardening_pass_min_days: 1
+hardening_pass_warn_age: 7
+hardening_pwquality:
+  minlen: 14
+  dcredit: -1
+  ucredit: -1
+  lcredit: -1
+  ocredit: -1
+hardening_faillock_deny: 5
+hardening_faillock_unlock_time: 900
+hardening_shell_timeout: 900
+
+# --- Filesystems & services (CIS 1.1.1 / 2.x)
+hardening_disabled_filesystems: [cramfs, squashfs, udf, usb-storage]
+hardening_removed_packages: [telnet-server, tftp-server, rsh-server, ypserv, xinetd]
+hardening_disabled_services: [rpcbind, avahi-daemon, cups]
+
+# --- Kernel network parameters (CIS 3.2 / 3.3)
+hardening_sysctl:
+  net.ipv4.ip_forward: 0
+  net.ipv4.conf.all.send_redirects: 0
+  net.ipv4.conf.default.send_redirects: 0
+  net.ipv4.conf.all.accept_source_route: 0
+  net.ipv4.conf.all.accept_redirects: 0
+  net.ipv4.conf.all.secure_redirects: 0
+  net.ipv4.conf.all.log_martians: 1
+  net.ipv4.icmp_echo_ignore_broadcasts: 1
+  net.ipv4.icmp_ignore_bogus_error_responses: 1
+  net.ipv4.conf.all.rp_filter: 1
+  net.ipv4.tcp_syncookies: 1
+  kernel.randomize_va_space: 2
+  fs.suid_dumpable: 0
+
+hardening_banner_text: |
+  Authorized use only. All activity on this system is logged and monitored.
+  Disconnect immediately if you are not an authorized user.

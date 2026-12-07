@@ -1,0 +1,36 @@
+- name: Ensure modprobe.d exists
+  ansible.builtin.file:
+    path: /etc/modprobe.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Disable unused filesystems and USB storage
+  ansible.builtin.copy:
+    dest: "/etc/modprobe.d/cis-{{ item }}.conf"
+    content: |
+      install {{ item }} /bin/false
+      blacklist {{ item }}
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ hardening_disabled_filesystems }}"
+
+- name: Apply network and kernel sysctl settings
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/60-cis.conf
+    sysctl_set: "{{ not hardening_in_container | bool }}"
+    reload: "{{ not hardening_in_container | bool }}"
+    state: present
+  loop: "{{ hardening_sysctl | dict2items }}"
+
+- name: Disable core dumps for all users
+  ansible.builtin.copy:
+    dest: /etc/security/limits.d/60-cis-coredump.conf
+    content: "* hard core 0\n"
+    owner: root
+    group: root
+    mode: "0644"

@@ -1,0 +1,9 @@
+# Apply the baseline:      ansible-playbook playbooks/harden.yml -l web
+# Only one section:        ansible-playbook playbooks/harden.yml --tags ssh
+# Preview without change:  ansible-playbook playbooks/harden.yml --check --diff
+- name: Apply CIS-aligned hardening baseline to RHEL servers
+  hosts: rhel8
+  become: true
+  gather_facts: true
+  roles:
+    - role: rhel_hardening

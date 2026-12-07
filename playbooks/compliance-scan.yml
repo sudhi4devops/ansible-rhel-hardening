@@ -1,0 +1,32 @@
+# Runs an OpenSCAP CIS scan and pulls the HTML report back to the control node.
+- name: OpenSCAP CIS compliance scan
+  hosts: rhel8
+  become: true
+  gather_facts: true
+  vars:
+    scan_profile: xccdf_org.ssgproject.content_profile_cis_server_l1
+    scan_datastream: "/usr/share/xml/scap/ssg/content/ssg-rhel{{ ansible_distribution_major_version }}-ds.xml"
+    scan_report: "/tmp/oscap-{{ inventory_hostname }}.html"
+  tasks:
+    - name: Install OpenSCAP scanner and SCAP Security Guide
+      ansible.builtin.dnf:
+        name: [openscap-scanner, scap-security-guide]
+        state: present
+
+    - name: Run the scan (exit code 2 means some rules failed)
+      ansible.builtin.command: >-
+        oscap xccdf eval --profile {{ scan_profile }}
+        --report {{ scan_report }} {{ scan_datastream }}
+      register: scan_result
+      changed_when: false
+      failed_when: scan_result.rc not in [0, 2]
+
+    - name: Fetch report
+      ansible.builtin.fetch:
+        src: "{{ scan_report }}"
+        dest: "../reports/"
+        flat: true
+
+    - name: Score summary
+      ansible.builtin.debug:
+        msg: "{{ scan_result.stdout_lines | select('search', '^Result') | list | length }} rules evaluated; report saved under reports/"

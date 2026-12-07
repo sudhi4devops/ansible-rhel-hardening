@@ -1,0 +1,15 @@
+- name: Install SELinux tooling
+  ansible.builtin.dnf:
+    name: [policycoreutils, policycoreutils-python-utils, setroubleshoot-server]
+    state: present
+
+- name: Enforce SELinux with the targeted policy
+  ansible.posix.selinux:
+    policy: targeted
+    state: enforcing
+  register: hardening_selinux_state
+
+- name: Warn when a reboot is needed to finish enabling SELinux
+  ansible.builtin.debug:
+    msg: "SELinux mode changed; reboot {{ inventory_hostname }} to complete relabelling"
+  when: hardening_selinux_state.reboot_required | default(false)

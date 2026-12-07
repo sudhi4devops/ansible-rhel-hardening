@@ -1,0 +1,48 @@
+- name: Install firewalld
+  ansible.builtin.dnf:
+    name: firewalld
+    state: present
+
+# firewalld needs a real kernel netfilter stack; in containers (Molecule) only the package is checked
+- name: Configure firewalld
+  when: not hardening_in_container | bool
+  block:
+    - name: Enable and start firewalld
+      ansible.builtin.systemd_service:
+        name: firewalld
+        state: started
+        enabled: true
+
+    - name: Set default zone
+      ansible.builtin.command: firewall-cmd --set-default-zone={{ hardening_firewalld_zone }}
+      register: hardening_zone
+      changed_when: "'ZONE_ALREADY_SET' not in hardening_zone.stderr"
+      failed_when: hardening_zone.rc != 0 and 'ZONE_ALREADY_SET' not in hardening_zone.stderr
+
+    - name: Allow required services
+      ansible.posix.firewalld:
+        service: "{{ item }}"
+        zone: "{{ hardening_firewalld_zone }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      loop: "{{ hardening_firewalld_services }}"
+
+    - name: Allow required ports
+      ansible.posix.firewalld:
+        port: "{{ item }}"
+        zone: "{{ hardening_firewalld_zone }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      loop: "{{ hardening_firewalld_ports }}"
+
+    - name: Remove services enabled by default that are not needed
+      ansible.posix.firewalld:
+        service: "{{ item }}"
+        zone: "{{ hardening_firewalld_zone }}"
+        permanent: true
+        immediate: true
+        state: disabled
+      loop: [cockpit, dhcpv6-client]
+      when: item not in hardening_firewalld_services

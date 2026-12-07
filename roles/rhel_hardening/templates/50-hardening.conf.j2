@@ -1,0 +1,22 @@
+# {{ ansible_managed }}
+Port {{ hardening_ssh_port }}
+PermitRootLogin no
+PasswordAuthentication no
+PermitEmptyPasswords no
+PubkeyAuthentication yes
+HostbasedAuthentication no
+IgnoreRhosts yes
+X11Forwarding no
+AllowTcpForwarding no
+MaxAuthTries {{ hardening_ssh_max_auth_tries }}
+MaxStartups 10:30:60
+MaxSessions 10
+LoginGraceTime {{ hardening_ssh_login_grace_time }}
+ClientAliveInterval {{ hardening_ssh_client_alive_interval }}
+ClientAliveCountMax {{ hardening_ssh_client_alive_count_max }}
+LogLevel VERBOSE
+Banner /etc/issue.net
+AllowGroups {{ hardening_ssh_allow_groups | join(' ') }}
+Ciphers {{ hardening_ssh_ciphers }}
+MACs {{ hardening_ssh_macs }}
+KexAlgorithms {{ hardening_ssh_kex }}

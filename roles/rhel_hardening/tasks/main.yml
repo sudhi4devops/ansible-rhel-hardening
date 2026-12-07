@@ -1,0 +1,46 @@
+- name: Supported platform
+  ansible.builtin.assert:
+    that:
+      - ansible_os_family == "RedHat"
+      - ansible_distribution_major_version in ["8", "9"]
+    fail_msg: "Only RHEL-family 8/9 is supported"
+
+- name: SSH hardening
+  ansible.builtin.import_tasks: ssh.yml
+  when: hardening_ssh | bool
+  tags: [ssh, cis_5.2]
+
+- name: Firewall
+  ansible.builtin.import_tasks: firewall.yml
+  when: hardening_firewall | bool
+  tags: [firewall, cis_3.4]
+
+- name: Audit daemon
+  ansible.builtin.import_tasks: auditd.yml
+  when: hardening_auditd | bool
+  tags: [auditd, cis_4.1]
+
+- name: SELinux
+  ansible.builtin.import_tasks: selinux.yml
+  when: hardening_selinux | bool and not hardening_in_container | bool
+  tags: [selinux, cis_1.6]
+
+- name: Kernel parameters and filesystem modules
+  ansible.builtin.import_tasks: kernel.yml
+  when: hardening_kernel | bool
+  tags: [kernel, cis_1.1, cis_3.2]
+
+- name: Accounts and password policy
+  ansible.builtin.import_tasks: accounts.yml
+  when: hardening_accounts | bool
+  tags: [accounts, cis_5.4, cis_5.5]
+
+- name: Unneeded packages and services
+  ansible.builtin.import_tasks: services.yml
+  when: hardening_services | bool
+  tags: [services, cis_2]
+
+- name: Login banners
+  ansible.builtin.import_tasks: banner.yml
+  when: hardening_banner | bool
+  tags: [banner, cis_1.7]
