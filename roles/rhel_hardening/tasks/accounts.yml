@@ -38,7 +38,7 @@
   ansible.builtin.copy:
     dest: /etc/profile.d/60-cis-timeout.sh
     content: |
-      # {{ ansible_managed }}
+      # Managed by Ansible (rhel_hardening role) - local changes will be overwritten
       readonly TMOUT={{ hardening_shell_timeout }}
       export TMOUT
     owner: root
