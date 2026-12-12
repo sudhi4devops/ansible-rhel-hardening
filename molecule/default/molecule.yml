@@ -19,5 +19,12 @@ provisioner:
   name: ansible
   env:
     ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/roles
+  inventory:
+    group_vars:
+      rhel8:
+        hardening_ntp_servers:
+          - ntp1.example.internal
+          - ntp2.example.internal
+          - 2.rhel.pool.ntp.org
 verifier:
   name: ansible

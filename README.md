@@ -18,7 +18,7 @@ apply or audit one control area at a time. Tested with **Molecule** on Rocky Lin
 | SELinux | `selinux`, `cis_1.6` | Enforcing, targeted policy |
 | Kernel | `kernel`, `cis_1.1`, `cis_3.2` | Unused filesystems and USB storage blocked; ICMP redirects, source routing and IP forwarding off; SYN cookies, reverse-path filter, ASLR on; core dumps off |
 | Accounts | `accounts`, `cis_5.4`, `cis_5.5` | Password ageing, complexity (`pwquality`), lockout (`faillock`), umask 027, idle shell timeout, `su` limited to wheel, only root has UID 0 |
-| Services | `services`, `cis_2` | telnet/tftp/rsh/NIS/xinetd removed; rpcbind, avahi, cups disabled; chrony enabled |
+| Services | `services`, `cis_2` | telnet/tftp/rsh/NIS/xinetd removed; rpcbind, avahi, cups disabled; chrony enabled with time sources from `hardening_ntp_servers` (default `pool.ntp.org`), client-only |
 | Banners | `banner`, `cis_1.7` | Legal notice on `/etc/issue`, `/etc/issue.net`, `/etc/motd` |
 
 ## Usage
@@ -39,6 +39,13 @@ ansible-playbook playbooks/harden.yml --tags ssh
 ansible-playbook playbooks/compliance-scan.yml
 ```
 
+Point servers at internal time sources (names containing `pool` use chrony's `pool` directive, others `server`):
+
+```bash
+ansible-playbook playbooks/harden.yml --tags services \
+  -e '{"hardening_ntp_servers": ["ntp1.corp.example", "ntp2.corp.example"]}'
+```
+
 > **Before applying SSH hardening**, make sure your admin account is in `wheel` (or a group listed in
 > `hardening_ssh_allow_groups`) and logs in with a key, or you will lock yourself out.
 
@@ -57,7 +64,7 @@ ansible-playbook playbooks/compliance-scan.yml
 roles/rhel_hardening/
   defaults/main.yml       # all tunables
   tasks/{ssh,firewall,auditd,selinux,kernel,accounts,services,banner}.yml
-  templates/              # sshd drop-in, audit rules
+  templates/              # sshd drop-in, audit rules, chrony.conf
 playbooks/
   harden.yml              # apply baseline
   compliance-scan.yml     # OpenSCAP CIS scan + report
