@@ -1,0 +1,20 @@
+# {{ ansible_managed }}
+{% for ntp in hardening_ntp_servers %}
+{{ 'pool' if ntp is search('pool') else 'server' }} {{ ntp }} iburst
+{% endfor %}
+
+# Record the rate at which the system clock gains or loses time.
+driftfile /var/lib/chrony/drift
+
+# Step the clock if the offset is larger than 1 second, during the first 3 updates only.
+makestep 1.0 3
+
+# Keep the hardware clock in sync with the system clock.
+rtcsync
+
+# Client only: do not serve NTP to other hosts (chronyc still works locally).
+port 0
+
+keyfile /etc/chrony.keys
+leapsectz right/UTC
+logdir /var/log/chrony

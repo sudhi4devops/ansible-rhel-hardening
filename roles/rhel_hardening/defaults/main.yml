@@ -46,6 +46,11 @@ hardening_disabled_filesystems: [cramfs, squashfs, udf, usb-storage]
 hardening_removed_packages: [telnet-server, tftp-server, rsh-server, ypserv, xinetd]
 hardening_disabled_services: [rpcbind, avahi-daemon, cups]
 
+# --- Time synchronisation (CIS 2.1.x): chrony sources written to /etc/chrony.conf.
+# Names containing "pool" use the chrony "pool" directive, everything else "server".
+# Banks usually override this with internal time sources, e.g. [ntp1.corp.example, ntp2.corp.example]
+hardening_ntp_servers: [pool.ntp.org]
+
 # --- Kernel network parameters (CIS 3.2 / 3.3)
 hardening_sysctl:
   net.ipv4.ip_forward: 0

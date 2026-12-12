@@ -31,3 +31,19 @@
       register: telnet
       changed_when: false
       failed_when: telnet.rc == 0
+
+    - name: Read chrony configuration
+      ansible.builtin.slurp:
+        src: /etc/chrony.conf
+      register: chrony_conf
+
+    - name: Chrony uses only the configured time sources
+      ansible.builtin.assert:
+        that:
+          - "'server ntp1.example.internal iburst' in chrony_lines"
+          - "'server ntp2.example.internal iburst' in chrony_lines"
+          - "'pool 2.rhel.pool.ntp.org iburst' in chrony_lines"
+          - chrony_lines | select('match', '^(server|pool) ') | list | length == 3
+          - "'port 0' in chrony_lines"
+      vars:
+        chrony_lines: "{{ (chrony_conf.content | b64decode).splitlines() }}"

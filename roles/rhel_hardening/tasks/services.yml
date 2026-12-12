@@ -19,6 +19,15 @@
     name: chrony
     state: present
 
+- name: Configure chrony time sources
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: /etc/chrony.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart chronyd
+
 - name: Enable chronyd
   ansible.builtin.systemd_service:
     name: chronyd
